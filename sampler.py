@@ -195,9 +195,11 @@ class resample(nn.Module):
         self.scale = scale
 
     def update(self, x, y, operator):
-        x0hat = x
-        norm = torch.linalg.norm(y - operator(x0hat))
-        grad = torch.autograd.grad(outputs=norm, inputs=x, retain_graph=True)[0].detach()
+        residual = (y - operator(x)).reshape(x.shape[0], -1)
+        # Preserve the single-image L2 update. Summing per-image norms keeps
+        # other images and the size of the batch out of each gradient.
+        norm = torch.linalg.vector_norm(residual, dim=1).sum()
+        grad, = torch.autograd.grad(norm, x)
         x = x - self.scale * grad
         return x.detach()
 
