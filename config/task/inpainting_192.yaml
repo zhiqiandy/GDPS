@@ -1,0 +1,6 @@
+defaults:
+  - inpainting
+  - _self_
+
+operator:
+  mask_len_range: [192, 193]

@@ -1,0 +1,6 @@
+defaults:
+  - inpainting_rand
+  - _self_
+
+operator:
+  mask_prob_range: [0.90, 0.90]

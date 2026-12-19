@@ -6,6 +6,8 @@ lgvd_config:
 
 GDAPS_config:
   scale: 1.0
+  annealing_steps: 400
+  diffusion_steps: 10
 
 operator:
   name: nonlinear_blur

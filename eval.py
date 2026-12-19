@@ -183,7 +183,7 @@ class StructuralSimilarityIndexMeasure(EvalFn):
     cmp = 'max'  # the higher, the better
 
     def __call__(self, gt, measurement, sample, reduction='none'):
-        return ssim(self.norm(gt), self.norm(sample), 1.0, reduction=reduction)
+        return ssim(self.norm(gt), self.norm(sample), data_range=1.0, reduction=reduction)
 
 
 @register_eval_fn('lpips')

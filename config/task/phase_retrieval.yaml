@@ -6,6 +6,8 @@ lgvd_config:
 
 GDAPS_config:
   scale: 7.0
+  annealing_steps: 400
+  diffusion_steps: 10
 
 operator:
   name: phase_retrieval

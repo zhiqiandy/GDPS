@@ -61,9 +61,26 @@ Make a folder to save results:
 mkdir results
 ```
 
+##### Sampling settings
+
+[Appendix C of the GDPS paper](https://arxiv.org/html/2412.00664v2) specifies the number of annealing steps `N`, the number of reverse steps per annealing step `n`, and the guidance step size `γ`. Selecting a task sets these values automatically. All standard tasks use measurement noise with standard deviation 0.05.
+
+| Task | Measurement | N | n | γ (FFHQ) |
+| --- | --- | ---: | ---: | ---: |
+| `down_sampling` | Bicubic, 256 × 256 to 64 × 64 | 200 | 5 | 2 |
+| `inpainting` | Centered 128 × 128 mask | 200 | 5 | 3 |
+| `inpainting_rand` | 70% of pixels masked | 200 | 5 | 5 |
+| `gaussian_blur` | 61 × 61 kernel, standard deviation 3.0 | 200 | 5 | 10 |
+| `motion_blur` | 61 × 61 kernel, intensity 0.5 | 200 | 5 | 8 |
+| `phase_retrieval` | Oversampling parameter 2.0 | 400 | 10 | 7 |
+| `nonlinear_blur` | BKSE defaults | 400 | 10 | 1 |
+| `hdr` | Dynamic range scaled by 2 | 200 | 5 | 2 |
+
+For the challenging tasks in Section 4.3, choose `down_sampling_x16`, `inpainting_192` or `inpainting_rand_90`. These presets inherit the corresponding standard task's guidance step size. For phase retrieval, set `task.operator.oversample` to `1.5`, `1.0`, `0.5` or `0.0`.
+
 ##### Phase Retrieval
 
-Now you are ready for run. For **phase retrieval** with GDPS-1k in 4 runs for $10$ demo images in `dataset/demo`:
+This example uses the five bundled images and the paper's 400 × 10 sampling schedule.
 
 ```
 python posterior_sample.py \
@@ -72,20 +89,16 @@ python posterior_sample.py \
 +task=phase_retrieval \
 +sampler=edm_daps \
 save_dir=results \
-num_runs=4 \
-sampler.diffusion_scheduler_config.num_steps=5 \
-sampler.annealing_scheduler_config.num_steps=200 \
-batch_size=10 \
-data.start_id=0 data.end_id=10 \
+num_runs=1 \
+batch_size=5 \
+data.start_id=0 data.end_id=5 \
 name=phase_retrieval_demo \
 gpu=0
 ```
 
-The results are saved at foloder `\results`. 
+##### Other Tasks
 
-
-
-##### All Tasks
+Replace `{TASK_NAME}` with a task from the table or a challenging preset. Results are saved under `results/{SUB_FOLDER_NAME}`.
 
 ```
 python posterior_sample.py \
@@ -95,29 +108,11 @@ python posterior_sample.py \
 +sampler=edm_daps \
 save_dir=results \
 num_runs=1 \
-sampler.diffusion_scheduler_config.num_steps=5 \
-sampler.annealing_scheduler_config.num_steps=200 \
 batch_size=5 \
 data.start_id=0 data.end_id=5 \
 name={SUB_FOLDER_NAME} \
 gpu=0
 ```
 
-replace the {TASK_NAME} by one of following:
-
-* `phase_retrieval`: phase retrival of oversample ratio of $2.0$
-
-* `down_sampling`: super resolution ($\times 4$)
-
-* `inpainting`:  128x128 box inpainting
-
-* `inpainting_rand`: $70\%$ random inpainting 
-
-* `gaussian_blur`: gaussian deblur of kernel size $61$ and intensity $3$
-
-* `motion_blur`: gaussian deblur of kernel size $61$ and intensity $0.5$
-
-* `nonlinear_blur`: nonlinear deblur of default setting in bkse repo
-
-* `hdr`: high dynamic range reconstruction of factor $2$ 
+Use `sampler.annealing_scheduler_config.num_steps` and `sampler.diffusion_scheduler_config.num_steps` only to override the task defaults, for example in the ablations in Table 13.
 

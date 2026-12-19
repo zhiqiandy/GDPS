@@ -9,8 +9,8 @@ GDAPS_config:
 
 operator:
   name: inpainting
-  mask_type: box  # box
-  mask_len_range: [128, 129]  # for box
-  # mask_prob_range: !!python/tuple [ 0.3, 0.7 ]  # for random
+  mask_type: box
+  centered: true
+  mask_len_range: [128, 129]  # exclusive upper bound
   resolution: 256
   sigma: 0.05

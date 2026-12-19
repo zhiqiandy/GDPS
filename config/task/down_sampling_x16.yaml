@@ -1,0 +1,6 @@
+defaults:
+  - down_sampling
+  - _self_
+
+operator:
+  scale_factor: 16

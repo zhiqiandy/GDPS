@@ -1,7 +1,8 @@
 latent: False
 
 annealing_scheduler_config:
-  num_steps: 200
+  # GDPS Appendix C.2: phase retrieval and nonlinear deblurring use N=400.
+  num_steps: ${oc.select:task.GDAPS_config.annealing_steps,200}
   sigma_max: 100
   sigma_min: 0.1
   sigma_final: 0
@@ -9,7 +10,8 @@ annealing_scheduler_config:
   timestep: 'poly-7'
 
 diffusion_scheduler_config:
-  num_steps: 5
+  # The same two tasks use n=10 reverse steps per annealing step.
+  num_steps: ${oc.select:task.GDAPS_config.diffusion_steps,5}
   sigma_min: 0.01
   sigma_final: 0
   schedule: 'linear'

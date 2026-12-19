@@ -105,7 +105,7 @@ def random_sq_bbox(img, mask_shape, image_size=256, margin=(16, 16)):
 
 class mask_generator:
     def __init__(self, mask_type, mask_len_range=None, mask_prob_range=None,
-                 image_size=256, margin=(32, 32)):
+                 image_size=256, margin=(32, 32), centered=False):
         """
         (mask_len_range): given in (min, max) tuple.
         Specifies the range of box size in each dimension
@@ -118,12 +118,20 @@ class mask_generator:
         self.mask_prob_range = mask_prob_range
         self.image_size = image_size
         self.margin = margin
+        self.centered = centered
 
     def _retrieve_box(self, img):
         l, h = self.mask_len_range
         l, h = int(l), int(h)
         mask_h = np.random.randint(l, h)
         mask_w = np.random.randint(l, h)
+        if self.centered:
+            # GDPS Sections 4.1 and 4.3 use centered 128 and 192 pixel masks.
+            height, width = img.shape[-2:]
+            top, left = (height - mask_h) // 2, (width - mask_w) // 2
+            mask = torch.ones_like(img)
+            mask[..., top:top + mask_h, left:left + mask_w] = 0
+            return mask, top, top + mask_h, left, left + mask_w
         mask, t, tl, w, wh = random_sq_bbox(img,
                                             mask_shape=(mask_h, mask_w),
                                             image_size=self.image_size,
@@ -160,9 +168,9 @@ class mask_generator:
 @register_operator(name='inpainting')
 class Inpainting(Operator):
     def __init__(self, mask_type, mask_len_range=None, mask_prob_range=None, resolution=256, device='cuda',
-                 sigma=0.05):
+                 sigma=0.05, centered=False):
         super().__init__(sigma)
-        self.mask_gen = mask_generator(mask_type, mask_len_range, mask_prob_range, resolution)
+        self.mask_gen = mask_generator(mask_type, mask_len_range, mask_prob_range, resolution, centered=centered)
         self.mask = None  # [B, 1, H, W]
 
     def __call__(self, x):
